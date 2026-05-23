@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="A GitHub-ready United States money atlas covering legal tender, official paper money, coinage, banknotes, and special-purpose issues from the Revolutionary War to 2026."
+    >
+    <title>United States Money Atlas</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f1efe5' stroke='%230f4d3a' stroke-width='4'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' font-family='Georgia' font-weight='700' fill='%23a9822a'%3E$%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Primary">
+        <a class="brand" href="#top" aria-label="United States Money Atlas home">
+          <span class="brand-mark" aria-hidden="true">$</span>
+          <span>United States Money Atlas</span>
+        </a>
+        <div class="nav-links">
+          <a href="#atlas">Atlas</a>
+          <a href="#denominations">Denominations</a>
+          <a href="#sources">Sources</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero section-pad">
+        <div class="hero-copy">
+          <h1>United States Money Atlas</h1>
+          <p>
+            Legal tender, circulating coinage, banknotes, certificates, and
+            special-purpose money from the Revolutionary War through 2026.
+          </p>
+        </div>
+
+        <div class="hero-panel" aria-label="Atlas summary">
+          <div class="hero-note">
+            <span class="note-label">Featured denomination</span>
+            <strong>$100,000</strong>
+            <span>Gold Certificate, Series 1934</span>
+          </div>
+          <div class="hero-note compact">
+            <span class="note-label">Current notes</span>
+            <strong>$1-$100</strong>
+            <span>Federal Reserve Notes</span>
+          </div>
+          <div class="hero-note compact">
+            <span class="note-label">Current coins</span>
+            <strong>5c-50c</strong>
+            <span>Mint circulating lineup in 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-band" aria-label="Atlas statistics">
+        <div class="stat">
+          <span id="statEntries">0</span>
+          <p>money forms</p>
+        </div>
+        <div class="stat">
+          <span id="statImages">0</span>
+          <p>official images linked</p>
+        </div>
+        <div class="stat">
+          <span id="statCurrent">0</span>
+          <p>current legal-tender families</p>
+        </div>
+        <div class="stat">
+          <span>$100,000</span>
+          <p>largest note denomination</p>
+        </div>
+      </section>
+
+      <section class="timeline-shell section-pad" aria-labelledby="timelineTitle">
+        <div class="section-heading">
+          <h2 id="timelineTitle">Timeline</h2>
+          <p>
+            Click an era to filter the atlas. Entries are grouped by form or
+            denomination rather than every date-series variety.
+          </p>
+        </div>
+        <div id="timeline" class="timeline" role="list"></div>
+      </section>
+
+      <section id="atlas" class="atlas section-pad" aria-labelledby="atlasTitle">
+        <div class="section-heading stacked">
+          <div>
+            <h2 id="atlasTitle">Atlas</h2>
+            <p>
+              Search the full catalog or narrow it by era, format, legal status,
+              and image availability.
+            </p>
+          </div>
+          <button id="exportData" class="secondary-action" type="button">Export data JSON</button>
+        </div>
+
+        <div class="control-panel" aria-label="Atlas controls">
+          <label class="search-box">
+            <span>Search</span>
+            <input id="searchInput" type="search" placeholder="Try gold, $2, 1862, Federal Reserve...">
+          </label>
+
+          <label>
+            <span>Era</span>
+            <select id="eraFilter">
+              <option value="all">All eras</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Format</span>
+            <select id="typeFilter">
+              <option value="all">All formats</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Status</span>
+            <select id="statusFilter">
+              <option value="all">All statuses</option>
+            </select>
+          </label>
+
+          <label class="checkbox-control">
+            <input id="imageOnly" type="checkbox">
+            <span>Images only</span>
+          </label>
+        </div>
+
+        <div class="results-row">
+          <p id="resultCount">Showing 0 entries</p>
+          <button id="resetFilters" type="button">Reset filters</button>
+        </div>
+
+        <div id="cards" class="card-grid"></div>
+      </section>
+
+      <section id="denominations" class="denominations section-pad" aria-labelledby="denominationTitle">
+        <div class="section-heading">
+          <h2 id="denominationTitle">Denomination Index</h2>
+          <p>
+            The atlas includes circulating coins, fractional paper money,
+            standard notes, retired high denominations, and the restricted
+            $100,000 Gold Certificate.
+          </p>
+        </div>
+        <div id="denominationCloud" class="denomination-cloud"></div>
+      </section>
+
+      <section id="sources" class="sources section-pad" aria-labelledby="sourceTitle">
+        <div class="section-heading">
+          <h2 id="sourceTitle">Sources and Image Notes</h2>
+          <p>
+            Images are remote links to official U.S. government source pages
+            where possible. Follow currency image-use rules before reproducing
+            note images outside this educational web view.
+          </p>
+        </div>
+        <div class="source-layout">
+          <div class="scope-card">
+            <h3>Scope</h3>
+            <p id="scopeText"></p>
+            <p>
+              This is a form-level atlas: it groups recurring legal-tender
+              systems and denominations instead of attempting every signature,
+              seal, mint mark, plate variety, or commemorative design.
+            </p>
+          </div>
+          <div>
+            <h3>Reference Ledger</h3>
+            <ul id="sourceList" class="source-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="detailModal" class="modal" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" type="button" data-close-modal aria-label="Close detail">x</button>
+        <div id="modalContent"></div>
+      </article>
+    </div>
+
+    <footer class="site-footer">
+      <p>
+        Built as a static, GitHub-uploadable educational atlas. Data updated
+        May 23, 2026.
+      </p>
+    </footer>
+
+    <script src="data/money-data.js"></script>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
