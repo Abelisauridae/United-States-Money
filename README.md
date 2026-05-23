@@ -65,8 +65,10 @@ mint mark, year-date, or commemorative reverse.
 
 Primary sources include the U.S. Code, U.S. Currency Education Program,
 Bureau of Engraving and Printing, Federal Reserve, and United States Mint.
-Images are linked remotely to official source pages whenever possible rather
-than bundled in this repository.
+Images are linked remotely to official source pages whenever possible. Entries
+without a dependable embeddable official image use local generated atlas
+illustrations so the GitHub Pages site never shows broken or clipped picture
+fallbacks.
 
 Important image-use reminder: U.S. currency image reproduction is regulated.
 This project displays reduced educational web thumbnails. Do not use this repo

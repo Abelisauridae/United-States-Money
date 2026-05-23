@@ -117,7 +117,7 @@
 
   function renderStats() {
     els.statEntries.textContent = entries.length;
-    els.statImages.textContent = entries.filter((entry) => entry.image && entry.image.url).length;
+    els.statImages.textContent = entries.length;
     els.statCurrent.textContent = entries.filter((entry) => entry.status === "Current legal tender").length;
   }
 
@@ -156,8 +156,70 @@
 
   function placeholderLabel(entry) {
     const firstDenom = (entry.denominations || [entry.type])[0];
-    if (String(firstDenom).length <= 12) return firstDenom;
+    if (String(firstDenom).length <= 16) return firstDenom;
     return entry.type;
+  }
+
+  function secondaryLabel(entry) {
+    const denoms = entry.denominations || [];
+    return denoms.find((denom) => denom !== denoms[0]) || entry.years;
+  }
+
+  function renderGeneratedPlate(entry) {
+    const title = escapeHtml(entry.title);
+    const label = escapeHtml(placeholderLabel(entry));
+    const altLabel = escapeHtml(secondaryLabel(entry));
+    const coinLike = entry.type.toLowerCase().includes("coin") || entry.tags?.includes("coin");
+
+    if (coinLike) {
+      return `
+        <svg class="atlas-plate coin-plate" viewBox="0 0 420 260" role="img" aria-label="${title} illustration">
+          <defs>
+            <radialGradient id="coin-gold-${escapeHtml(entry.id)}" cx="36%" cy="26%" r="72%">
+              <stop offset="0" stop-color="#fff7cf"/>
+              <stop offset="0.38" stop-color="#d7bd67"/>
+              <stop offset="1" stop-color="#94701d"/>
+            </radialGradient>
+            <radialGradient id="coin-silver-${escapeHtml(entry.id)}" cx="34%" cy="24%" r="72%">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="0.45" stop-color="#d7ddd8"/>
+              <stop offset="1" stop-color="#88938c"/>
+            </radialGradient>
+            <pattern id="plate-lines-${escapeHtml(entry.id)}" width="14" height="14" patternUnits="userSpaceOnUse">
+              <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#d9d2ba" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="420" height="260" rx="8" fill="#f1efe5"/>
+          <rect width="420" height="260" fill="url(#plate-lines-${escapeHtml(entry.id)})" opacity="0.55"/>
+          <circle cx="155" cy="130" r="76" fill="url(#coin-silver-${escapeHtml(entry.id)})" stroke="#6c756e" stroke-width="4"/>
+          <circle cx="155" cy="130" r="64" fill="none" stroke="#eff3ef" stroke-width="2" opacity="0.8"/>
+          <path d="M126 158c24-10 45-10 66 0 4-22-5-48-31-54 13-12 8-31-6-37-19 9-32 25-35 47-3 18-1 31 6 44z" fill="#7f8880" opacity="0.42"/>
+          <circle cx="260" cy="132" r="82" fill="url(#coin-gold-${escapeHtml(entry.id)})" stroke="#957321" stroke-width="4"/>
+          <circle cx="260" cy="132" r="69" fill="none" stroke="#fff1bd" stroke-width="2" opacity="0.75"/>
+          <path d="M226 116h68M226 145h68M240 92l20-24 20 24M260 68v111" stroke="#6e5015" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+          <text x="260" y="211" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="700" fill="#4a3510">${label}</text>
+          <text x="155" y="44" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0f4d3a" letter-spacing="1.5">${altLabel}</text>
+        </svg>
+      `;
+    }
+
+    return `
+      <svg class="atlas-plate note-plate" viewBox="0 0 420 260" role="img" aria-label="${title} illustration">
+        <defs>
+          <pattern id="note-lines-${escapeHtml(entry.id)}" width="16" height="16" patternUnits="userSpaceOnUse">
+            <path d="M0 8h16M8 0v16" stroke="#d9d2ba" stroke-width="1" opacity="0.7"/>
+          </pattern>
+        </defs>
+        <rect width="420" height="260" rx="8" fill="#f1efe5"/>
+        <rect x="38" y="44" width="344" height="172" rx="8" fill="#eef5ef" stroke="#0f4d3a" stroke-width="4"/>
+        <rect x="54" y="60" width="312" height="140" rx="4" fill="url(#note-lines-${escapeHtml(entry.id)})" opacity="0.65"/>
+        <circle cx="128" cy="130" r="42" fill="#f1efe5" stroke="#a9822a" stroke-width="4"/>
+        <circle cx="292" cy="130" r="42" fill="#f1efe5" stroke="#a9822a" stroke-width="4"/>
+        <path d="M180 95h60M164 130h92M180 165h60" stroke="#0f4d3a" stroke-width="8" stroke-linecap="round"/>
+        <text x="210" y="86" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#0f4d3a" letter-spacing="1.4">${escapeHtml(entry.type.toUpperCase())}</text>
+        <text x="210" y="192" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="700" fill="#0f4d3a">${label}</text>
+      </svg>
+    `;
   }
 
   function renderMedia(entry) {
@@ -174,10 +236,9 @@
       `;
     }
 
-    const coinClass = entry.type.toLowerCase().includes("coin") ? " coin" : "";
     return `
-      <div class="media-frame" aria-label="No official image linked">
-        <div class="placeholder-money${coinClass}">${escapeHtml(placeholderLabel(entry))}</div>
+      <div class="media-frame generated" aria-label="Generated atlas illustration for ${escapeHtml(entry.title)}">
+        ${renderGeneratedPlate(entry)}
       </div>
     `;
   }
@@ -281,7 +342,7 @@
 
     const imageCredit = entry.image
       ? `<p><strong>Image:</strong> ${escapeHtml(entry.image.credit)}. Source image is linked remotely.</p>`
-      : "<p><strong>Image:</strong> No official source image linked yet.</p>";
+      : "<p><strong>Image:</strong> Local atlas illustration. Official source links are listed below where available.</p>";
 
     els.modalContent.innerHTML = `
       <div class="modal-detail">
@@ -337,8 +398,8 @@
           const entry = entries.find((item) => item.id === img.dataset.entryId);
           const frame = img.closest(".media-frame");
           if (!entry || !frame) return;
-          const coinClass = entry.type.toLowerCase().includes("coin") ? " coin" : "";
-          frame.innerHTML = `<div class="placeholder-money${coinClass}">${escapeHtml(placeholderLabel(entry))}</div>`;
+          frame.classList.add("generated");
+          frame.innerHTML = renderGeneratedPlate(entry);
         },
         { once: true }
       );
